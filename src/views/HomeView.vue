@@ -3,12 +3,15 @@ import { onMounted, ref } from 'vue'
 import { db } from '../data/db'
 import { backupIsDue } from '../data/repositories/backup'
 import { countDueReminders, getDashboardCards, type DashboardCard } from '../data/repositories/dashboard'
+import { upcomingInspections, type UpcomingInspection } from '../data/repositories/inspections'
+import { formatDateTime } from '../lib/format'
 import { isStandalone } from '../lib/storage'
 
 const cards = ref<DashboardCard[]>([])
 const dueReminders = ref(0)
 const loaded = ref(false)
 const backupDue = ref(false)
+const upcoming = ref<UpcomingInspection[]>([])
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent)
 const showInstallHint = isIos && !isStandalone()
 
@@ -16,6 +19,7 @@ onMounted(async () => {
   cards.value = await getDashboardCards(db)
   dueReminders.value = await countDueReminders(db)
   backupDue.value = await backupIsDue(db)
+  upcoming.value = await upcomingInspections(db)
   loaded.value = true
 })
 </script>
@@ -51,6 +55,14 @@ onMounted(async () => {
         <span class="label">{{ c.label }}</span>
       </RouterLink>
     </div>
+
+    <section v-if="upcoming.length" class="stack">
+      <h2>Neste befaringer</h2>
+      <RouterLink v-for="i in upcoming" :key="i.id" :to="{ name: 'job', params: { id: i.jobId } }" class="card list-item">
+        <span class="title">{{ formatDateTime(i.scheduledAt!) }}</span>
+        <span>{{ i.jobTitle }}<template v-if="i.customerName"> · {{ i.customerName }}</template></span>
+      </RouterLink>
+    </section>
   </main>
 </template>
 

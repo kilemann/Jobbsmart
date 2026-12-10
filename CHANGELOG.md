@@ -2,6 +2,15 @@
 
 Alle merkbare endringer i Jobbsmart. Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/), og versjonene følger [Semantic Versioning](https://semver.org/lang/no/).
 
+## [0.3.0] – 2026-12-10
+
+### Lagt til
+- Befaring på jobben: dato og tid, notater (diktering via tastaturets mikrofon), «Utført»/«Angre», redigering og sletting. Flere befaringer per jobb er mulig.
+- Automatisk status: befaring med dato setter jobben til «Befaring avtalt», utført befaring til «Befaring utført». Jobber som har kommet lenger flyttes ikke tilbake.
+- Bilder: «Kamera» øverst på jobben og «Ta bilde»/«Fra galleri» under Bilder. Bildene krympes til maks 1600 px (miniatyr 320 px) og festes til befaringen som ikke er utført.
+- Bildevisning i fullskjerm med bildetekst og sletting.
+- «Neste befaringer» på Hjem.
+
 ## [0.2.0] – 2026-12-10
 
 ### Lagt til

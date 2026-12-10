@@ -3,6 +3,8 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ContactActions from '../components/ContactActions.vue'
 import Icon from '../components/Icon.vue'
+import ImagesSection from '../components/ImagesSection.vue'
+import InspectionsSection from '../components/InspectionsSection.vue'
 import StatusChip from '../components/StatusChip.vue'
 import { useLive } from '../composables/useLive'
 import { db } from '../data/db'
@@ -16,6 +18,7 @@ const route = useRoute()
 const router = useRouter()
 const id = String(route.params.id)
 const error = ref('')
+const images = ref<InstanceType<typeof ImagesSection>>()
 
 const { data: job, loaded } = useLive<JobWithCustomer | null>(() => getJob(db, id).catch(() => null), null)
 
@@ -63,7 +66,9 @@ async function remove() {
           :street="job.street"
           :postal-code="job.postalCode"
           :city="job.city"
-        />
+        >
+          <button type="button" @click="images?.openCamera()"><Icon name="camera" />Kamera</button>
+        </ContactActions>
       </section>
 
       <section class="card stack">
@@ -101,7 +106,10 @@ async function remove() {
         </template>
       </section>
 
-      <p class="muted center">Befaring og bilder kommer i v0.3, tilbud og faktura i v0.4.</p>
+      <InspectionsSection :job-id="id" />
+      <ImagesSection ref="images" :job-id="id" />
+
+      <p class="muted center">Tilbud og faktura kommer i v0.4.</p>
       <button class="btn btn-danger btn-block" @click="remove">Slett jobb</button>
     </template>
   </main>

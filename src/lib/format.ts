@@ -33,3 +33,19 @@ export function formatBytes(bytes: number): string {
   }
   return `${v.toLocaleString('nb-NO', { maximumFractionDigits: i === 0 ? 0 : 1 })} ${units[i]}`
 }
+
+/** Formaterer et tidspunkt som «tor. 10.12. kl. 14:30». */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso)
+  const day = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: '2-digit', month: '2-digit' }).format(d)
+  const time = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit' }).format(d)
+  return `${day} kl. ${time}`
+}
+
+/** ISO-tid → verdi for <input type="datetime-local"> i lokal tid. */
+export function toLocalInput(iso?: string): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
