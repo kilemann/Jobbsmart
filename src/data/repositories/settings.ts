@@ -12,11 +12,14 @@ export const DEFAULT_COMPANY: CompanyInput = {
   vatRegistered: true,
   nextInvoiceNumber: 1,
   paymentTermsDays: 14,
+  quoteReminderDays: 2,
+  followUpDays: 5,
 }
 
 export async function getCompany(db: JobbsmartDb): Promise<CompanySettings> {
   const now = new Date().toISOString()
-  return (await db.companySettings.get(ID)) ?? { id: ID, createdAt: now, updatedAt: now, ...DEFAULT_COMPANY }
+  const stored = await db.companySettings.get(ID)
+  return { id: ID, createdAt: now, updatedAt: now, ...DEFAULT_COMPANY, ...stored }
 }
 
 export async function saveCompany(db: JobbsmartDb, input: CompanyInput): Promise<CompanySettings> {
@@ -31,6 +34,10 @@ export async function saveCompany(db: JobbsmartDb, input: CompanyInput): Promise
   }
   if (!Number.isInteger(input.paymentTermsDays) || input.paymentTermsDays < 0 || input.paymentTermsDays > 120) {
     throw new AppError('invalid_input', 'Betalingsfrist må være 0–120 dager.')
+  }
+  for (const [k, label] of [['quoteReminderDays', 'Dager til «Send tilbud»'], ['followUpDays', 'Dager til «Ring kunde»']] as const) {
+    const v = input[k]
+    if (v !== undefined && (!Number.isInteger(v) || v < 0 || v > 60)) throw new AppError('invalid_input', `${label} må være 0–60.`)
   }
   const used = await db.invoices.orderBy('invoiceNumber').last()
   if (used && input.nextInvoiceNumber <= used.invoiceNumber) {
@@ -52,6 +59,8 @@ export async function saveCompany(db: JobbsmartDb, input: CompanyInput): Promise
     email: trimmed(input.email),
     nextInvoiceNumber: input.nextInvoiceNumber,
     paymentTermsDays: input.paymentTermsDays,
+    quoteReminderDays: input.quoteReminderDays ?? old.quoteReminderDays,
+    followUpDays: input.followUpDays ?? old.followUpDays,
   }
   await db.companySettings.put(c)
   return c

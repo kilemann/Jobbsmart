@@ -2,6 +2,16 @@
 
 Alle merkbare endringer i Jobbsmart. Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/), og versjonene følger [Semantic Versioning](https://semver.org/lang/no/).
 
+## [0.5.0] – 2026-12-10
+
+### Lagt til
+- Påminnelser: forfalt, i dag og senere, med «Utført», «+1 dag» og «Ring» der det passer. Utførte kan vises, angres og slettes.
+- Ny påminnelse manuelt (fra Påminnelser eller fra jobben) med type, tidspunkt og notat.
+- Automatiske påminnelser: «Send tilbud» etter utført befaring, «Ring kunde» etter sendt tilbud, «Send faktura» når jobben settes til Ferdig, og «Purre betaling» når en sendt faktura har passert forfall. De lukkes av seg selv når handlingen er gjort (tilbud sendt/besvart, faktura sendt/betalt, jobb avlyst).
+- Antall dager for «Send tilbud» og «Ring kunde» kan endres under Firmaopplysninger.
+- Hjem viser «Å gjøre i dag» øverst, deretter neste befaringer og nøkkeltallene.
+- Rødt tall på Påminnelser i bunnmenyen når noe forfaller i dag.
+
 ## [0.4.0] – 2026-12-10
 
 ### Lagt til

@@ -52,6 +52,10 @@ export interface CompanySettings extends BaseRow {
   email?: string
   nextInvoiceNumber: number
   paymentTermsDays: number
+  /** Dager fra utført befaring til påminnelse «Send tilbud» (standard 2). */
+  quoteReminderDays?: number
+  /** Dager fra tilbud sendt til påminnelse «Ring kunde» (standard 5). */
+  followUpDays?: number
   logo?: Blob
 }
 

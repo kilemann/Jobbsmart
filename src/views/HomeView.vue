@@ -1,26 +1,27 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import ReminderItem from '../components/ReminderItem.vue'
+import { useLive } from '../composables/useLive'
 import { db } from '../data/db'
 import { backupIsDue } from '../data/repositories/backup'
-import { countDueReminders, getDashboardCards, type DashboardCard } from '../data/repositories/dashboard'
+import { getDashboardCards, type DashboardCard } from '../data/repositories/dashboard'
 import { upcomingInspections, type UpcomingInspection } from '../data/repositories/inspections'
+import { listReminders, reminderGroup, type ReminderWithJob } from '../data/repositories/reminders'
 import { formatDateTime } from '../lib/format'
 import { isStandalone } from '../lib/storage'
 
-const cards = ref<DashboardCard[]>([])
-const dueReminders = ref(0)
-const loaded = ref(false)
+const MAX_TODAY = 5
 const backupDue = ref(false)
-const upcoming = ref<UpcomingInspection[]>([])
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent)
 const showInstallHint = isIos && !isStandalone()
 
+const { data: cards, loaded } = useLive<DashboardCard[]>(() => getDashboardCards(db), [])
+const { data: upcoming } = useLive<UpcomingInspection[]>(() => upcomingInspections(db), [])
+const { data: open } = useLive<ReminderWithJob[]>(() => listReminders(db, { open: true }), [])
+const todo = computed(() => open.value.filter((r) => reminderGroup(r) !== 'later'))
+
 onMounted(async () => {
-  cards.value = await getDashboardCards(db)
-  dueReminders.value = await countDueReminders(db)
   backupDue.value = await backupIsDue(db)
-  upcoming.value = await upcomingInspections(db)
-  loaded.value = true
 })
 </script>
 
@@ -39,11 +40,27 @@ onMounted(async () => {
       <span class="muted">Ta backup så dataene ikke går tapt om telefonen blir borte. Trykk her.</span>
     </RouterLink>
 
-    <RouterLink to="/paaminnelser" class="card due" :class="{ alert: dueReminders > 0 }">
-      <span class="due-count">{{ dueReminders }}</span>
-      <span>{{ dueReminders === 1 ? 'påminnelse' : 'påminnelser' }} i dag</span>
-    </RouterLink>
+    <section class="stack">
+      <div class="section-title">
+        <h2>Å gjøre i dag</h2>
+        <RouterLink to="/paaminnelser" class="all">Alle</RouterLink>
+      </div>
+      <p v-if="loaded && todo.length === 0" class="card none">Ingenting som haster i dag.</p>
+      <ReminderItem v-for="r in todo.slice(0, MAX_TODAY)" :key="r.id" :reminder="r" />
+      <RouterLink v-if="todo.length > MAX_TODAY" to="/paaminnelser" class="btn btn-block">
+        Se {{ todo.length - MAX_TODAY }} til
+      </RouterLink>
+    </section>
 
+    <section v-if="upcoming.length" class="stack">
+      <h2>Neste befaringer</h2>
+      <RouterLink v-for="i in upcoming" :key="i.id" :to="{ name: 'job', params: { id: i.jobId } }" class="card list-item">
+        <span class="title">{{ formatDateTime(i.scheduledAt!) }}</span>
+        <span>{{ i.jobTitle }}<template v-if="i.customerName"> · {{ i.customerName }}</template></span>
+      </RouterLink>
+    </section>
+
+    <h2>Jobber</h2>
     <div class="grid" :aria-busy="!loaded">
       <RouterLink
         v-for="c in cards"
@@ -55,26 +72,18 @@ onMounted(async () => {
         <span class="label">{{ c.label }}</span>
       </RouterLink>
     </div>
-
-    <section v-if="upcoming.length" class="stack">
-      <h2>Neste befaringer</h2>
-      <RouterLink v-for="i in upcoming" :key="i.id" :to="{ name: 'job', params: { id: i.jobId } }" class="card list-item">
-        <span class="title">{{ formatDateTime(i.scheduledAt!) }}</span>
-        <span>{{ i.jobTitle }}<template v-if="i.customerName"> · {{ i.customerName }}</template></span>
-      </RouterLink>
-    </section>
   </main>
 </template>
 
 <style scoped>
+h2 { margin: 4px 0 0; }
 .hint { border-color: var(--accent); }
 .hint p { margin: 4px 0 0; }
 .backup { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); }
+.all { color: var(--primary); font-weight: 600; }
+.none { margin: 0; color: var(--text-2); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.stat, .due { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); min-height: 96px; }
-.count, .due-count { font-size: 2rem; font-weight: 700; line-height: 1; }
+.stat { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); min-height: 88px; }
+.count { font-size: 2rem; font-weight: 700; line-height: 1; }
 .label { color: var(--text-2); font-weight: 600; }
-.due { flex-direction: row; align-items: center; gap: 12px; min-height: 64px; }
-.due.alert { border-color: var(--accent); }
-.due.alert .due-count { color: var(--accent); }
 </style>

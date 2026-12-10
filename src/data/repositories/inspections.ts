@@ -1,6 +1,8 @@
 import { newRowBase, type JobbsmartDb } from '../db'
 import { AppError } from '../errors'
 import type { Id, Inspection, Job, JobStatus } from '../types'
+import { autoReminder } from './reminders'
+import { getCompany } from './settings'
 
 export interface InspectionInput {
   scheduledAt?: string
@@ -67,12 +69,20 @@ export async function updateInspection(db: JobbsmartDb, id: Id, input: Inspectio
 }
 
 export async function markInspectionDone(db: JobbsmartDb, id: Id, done = true): Promise<void> {
-  await db.transaction('rw', db.jobs, db.inspections, async () => {
+  await db.transaction('rw', [db.jobs, db.inspections, db.reminders, db.companySettings, db.quotes], async () => {
     const insp = await db.inspections.get(id)
     if (!insp) throw new AppError('not_found', 'Fant ikke befaringen.')
     const now = new Date().toISOString()
     await db.inspections.update(id, { doneAt: done ? now : undefined, updatedAt: now })
-    if (done) await moveStatus(db, await getJobOrThrow(db, insp.jobId), BEFORE_DONE, 'inspection_done')
+    if (done) {
+      const job = await getJobOrThrow(db, insp.jobId)
+      await moveStatus(db, job, BEFORE_DONE, 'inspection_done')
+      // Påminnelse om å sende tilbud, bare hvis jobben ikke allerede har kommet dit
+      const hasQuote = (await db.quotes.where('jobId').equals(job.id).count()) > 0
+      if (!hasQuote && BEFORE_DONE.concat('inspection_done').includes(job.status)) {
+        await autoReminder(db, job.id, 'send_quote', (await getCompany(db)).quoteReminderDays ?? 2)
+      }
+    }
   })
 }
 

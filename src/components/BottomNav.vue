@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useLive } from '../composables/useLive'
+import { db } from '../data/db'
+import { countDueReminders } from '../data/repositories/dashboard'
+
+const { data: due } = useLive(() => countDueReminders(db), 0)
 const items = [
   { to: '/', label: 'Hjem', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
   { to: '/jobber', label: 'Jobber', icon: 'M8 4h8v3H8zM5 7h14v13H5zM9 12h6M9 16h4' },
@@ -17,6 +22,7 @@ const items = [
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
     </RouterLink>
     <RouterLink v-for="item in items.slice(2)" :key="item.to" :to="item.to" class="item">
+      <span v-if="item.to === '/paaminnelser' && due > 0" class="badge" :aria-label="`${due} påminnelser`">{{ due }}</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="item.icon" /></svg>
       <span>{{ item.label }}</span>
     </RouterLink>
@@ -55,6 +61,22 @@ const items = [
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.item { position: relative; }
+.badge {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
 }
 .item.router-link-exact-active { color: var(--primary); font-weight: 600; }
 .plus {

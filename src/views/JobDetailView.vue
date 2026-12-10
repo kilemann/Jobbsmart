@@ -6,6 +6,7 @@ import Icon from '../components/Icon.vue'
 import ImagesSection from '../components/ImagesSection.vue'
 import InspectionsSection from '../components/InspectionsSection.vue'
 import InvoiceSection from '../components/InvoiceSection.vue'
+import JobRemindersSection from '../components/JobRemindersSection.vue'
 import QuoteSection from '../components/QuoteSection.vue'
 import StatusChip from '../components/StatusChip.vue'
 import { useLive } from '../composables/useLive'
@@ -112,6 +113,7 @@ async function remove() {
       <ImagesSection ref="images" :job-id="id" />
       <QuoteSection :job="job" />
       <InvoiceSection :job="job" />
+      <JobRemindersSection :job-id="id" />
 
       <button class="btn btn-danger btn-block" @click="remove">Slett jobb</button>
     </template>

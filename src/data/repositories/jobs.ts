@@ -2,6 +2,7 @@ import { newRowBase, type JobbsmartDb } from '../db'
 import { AppError } from '../errors'
 import type { Customer, Id, Job, JobStatus } from '../types'
 import { createCustomer, type CustomerInput } from './customers'
+import { autoReminder, completeAuto } from './reminders'
 
 export interface JobInput {
   title: string
@@ -115,17 +116,24 @@ export async function setJobStatus(db: JobbsmartDb, id: Id, status: JobStatus, c
   if (!MANUAL_STATUSES.includes(status)) {
     throw new AppError('invalid_status_transition', 'Fakturert og Betalt settes fra fakturaen.')
   }
-  const job = await db.jobs.get(id)
-  if (!job) throw new AppError('not_found', 'Fant ikke jobben.')
-  if (job.status === 'invoiced' || job.status === 'paid') {
-    throw new AppError('invalid_status_transition', 'Jobben er fakturert. Endre fakturaen i stedet.')
-  }
-  const now = new Date().toISOString()
-  const changes: Partial<Job> = { status, updatedAt: now }
-  changes.cancelReason = status === 'cancelled' ? cancelReason?.trim() || undefined : undefined
-  changes.completedAt = status === 'completed' ? now : job.completedAt
-  await db.jobs.update(id, changes)
-  return { ...job, ...changes }
+  return db.transaction('rw', db.jobs, db.reminders, db.invoices, async () => {
+    const job = await db.jobs.get(id)
+    if (!job) throw new AppError('not_found', 'Fant ikke jobben.')
+    if (job.status === 'invoiced' || job.status === 'paid') {
+      throw new AppError('invalid_status_transition', 'Jobben er fakturert. Endre fakturaen i stedet.')
+    }
+    const now = new Date().toISOString()
+    const changes: Partial<Job> = { status, updatedAt: now }
+    changes.cancelReason = status === 'cancelled' ? cancelReason?.trim() || undefined : undefined
+    changes.completedAt = status === 'completed' ? (job.completedAt ?? now) : job.completedAt
+    await db.jobs.update(id, changes)
+    if (status === 'cancelled') await completeAuto(db, id)
+    if (status === 'completed' && job.status !== 'completed') {
+      const hasInvoice = (await db.invoices.where('jobId').equals(id).filter((i) => !i.cancelledAt).count()) > 0
+      if (!hasInvoice) await autoReminder(db, id, 'send_invoice', 0)
+    }
+    return { ...job, ...changes }
+  })
 }
 
 export async function removeJob(db: JobbsmartDb, id: Id): Promise<void> {

@@ -4,6 +4,7 @@ import type { Id, Invoice } from '../types'
 import { addDays, kidFromInvoiceNumber, todayIso } from '../../lib/norway'
 import { defaultVatRate, getCompany } from './settings'
 import { listQuotes } from './quotes'
+import { completeAuto } from './reminders'
 
 export type InvoiceState = 'draft' | 'sent' | 'overdue' | 'paid' | 'cancelled'
 
@@ -82,27 +83,29 @@ async function setJob(db: JobbsmartDb, jobId: Id, status: 'invoiced' | 'paid' | 
 }
 
 export async function markInvoiceSent(db: JobbsmartDb, id: Id): Promise<void> {
-  await db.transaction('rw', db.invoices, db.jobs, async () => {
+  await db.transaction('rw', db.invoices, db.jobs, db.reminders, async () => {
     const inv = await db.invoices.get(id)
     if (!inv || inv.cancelledAt) throw new AppError('not_found', 'Fant ikke fakturaen.')
     await db.invoices.update(id, { sentAt: inv.sentAt ?? new Date().toISOString(), updatedAt: new Date().toISOString() })
     if (!inv.paidAt) await setJob(db, inv.jobId, 'invoiced')
+    await completeAuto(db, inv.jobId, ['send_invoice'])
   })
 }
 
 export async function markInvoicePaid(db: JobbsmartDb, id: Id, paid = true): Promise<void> {
-  await db.transaction('rw', db.invoices, db.jobs, async () => {
+  await db.transaction('rw', db.invoices, db.jobs, db.reminders, async () => {
     const inv = await db.invoices.get(id)
     if (!inv || inv.cancelledAt) throw new AppError('not_found', 'Fant ikke fakturaen.')
     const now = new Date().toISOString()
     await db.invoices.update(id, { paidAt: paid ? now : undefined, sentAt: inv.sentAt ?? now, updatedAt: now })
     await setJob(db, inv.jobId, paid ? 'paid' : 'invoiced')
+    if (paid) await completeAuto(db, inv.jobId, ['send_invoice', 'payment_reminder'])
   })
 }
 
 /** Kansellerer fakturaen (nummeret beholdes). Jobben går tilbake til «Ferdig». */
 export async function cancelInvoice(db: JobbsmartDb, id: Id): Promise<void> {
-  await db.transaction('rw', db.invoices, db.jobs, async () => {
+  await db.transaction('rw', db.invoices, db.jobs, db.reminders, async () => {
     const inv = await db.invoices.get(id)
     if (!inv) throw new AppError('not_found', 'Fant ikke fakturaen.')
     if (inv.paidAt) throw new AppError('invalid_input', 'Fakturaen er betalt. Angre betalingen først.')
@@ -110,5 +113,6 @@ export async function cancelInvoice(db: JobbsmartDb, id: Id): Promise<void> {
     await db.invoices.update(id, { cancelledAt: now, updatedAt: now })
     const job = await db.jobs.get(inv.jobId)
     if (job?.status === 'invoiced') await setJob(db, inv.jobId, 'completed')
+    await completeAuto(db, inv.jobId, ['payment_reminder'])
   })
 }

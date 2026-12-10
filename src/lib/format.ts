@@ -49,3 +49,15 @@ export function toLocalInput(iso?: string): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
+
+/** «I dag kl. 08:00», «I går …», «I morgen …» eller «tor. 10.12. kl. 08:00». */
+export function formatDue(iso: string, now = new Date()): string {
+  const d = new Date(iso)
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const diff = Math.round((day(d) - day(now)) / 864e5)
+  const time = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit' }).format(d)
+  if (diff === 0) return `I dag kl. ${time}`
+  if (diff === 1) return `I morgen kl. ${time}`
+  if (diff === -1) return `I går kl. ${time}`
+  return formatDateTime(iso)
+}

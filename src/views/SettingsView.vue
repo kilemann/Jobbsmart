@@ -20,6 +20,8 @@ const form = ref({
   email: '',
   nextInvoiceNumber: '1',
   paymentTermsDays: '14',
+  quoteReminderDays: '2',
+  followUpDays: '5',
 })
 const error = ref('')
 const saved = ref(false)
@@ -38,6 +40,8 @@ onMounted(async () => {
     email: c.email ?? '',
     nextInvoiceNumber: String(c.nextInvoiceNumber),
     paymentTermsDays: String(c.paymentTermsDays),
+    quoteReminderDays: String(c.quoteReminderDays ?? 2),
+    followUpDays: String(c.followUpDays ?? 5),
   }
 })
 
@@ -49,6 +53,8 @@ async function save() {
       ...form.value,
       nextInvoiceNumber: Number(form.value.nextInvoiceNumber),
       paymentTermsDays: Number(form.value.paymentTermsDays),
+      quoteReminderDays: Number(form.value.quoteReminderDays),
+      followUpDays: Number(form.value.followUpDays),
     })
     saved.value = true
     setTimeout(() => router.back(), 600)
@@ -105,6 +111,21 @@ async function save() {
           </label>
         </div>
         <p class="muted">Fakturanummer må være løpende og kan ikke brukes om igjen. Starter du med appen midt i året, setter du neste ledige nummer her.</p>
+      </section>
+
+      <section class="card stack">
+        <h2>Påminnelser</h2>
+        <div class="row2">
+          <label class="field">
+            <span>«Send tilbud» etter befaring (dager)</span>
+            <input v-model="form.quoteReminderDays" class="input" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>«Ring kunde» etter sendt tilbud (dager)</span>
+            <input v-model="form.followUpDays" class="input" inputmode="numeric" />
+          </label>
+        </div>
+        <p class="muted">«Send faktura» kommer samme dag som jobben settes til Ferdig, og «Purre betaling» når en sendt faktura har passert forfall.</p>
       </section>
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>

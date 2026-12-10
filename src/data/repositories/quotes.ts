@@ -2,6 +2,7 @@ import { newRowBase, type JobbsmartDb } from '../db'
 import { AppError } from '../errors'
 import type { Id, Job, JobStatus, Quote } from '../types'
 import { addDays, todayIso } from '../../lib/norway'
+import { autoReminder, completeAuto } from './reminders'
 import { defaultVatRate, getCompany } from './settings'
 
 export interface QuoteInput {
@@ -92,7 +93,7 @@ export async function updateQuote(db: JobbsmartDb, id: Id, input: QuoteInput): P
 }
 
 export async function setQuoteState(db: JobbsmartDb, id: Id, state: QuoteState): Promise<void> {
-  await db.transaction('rw', db.quotes, db.jobs, async () => {
+  await db.transaction('rw', [db.quotes, db.jobs, db.reminders, db.companySettings], async () => {
     const q = await db.quotes.get(id)
     if (!q) throw new AppError('not_found', 'Fant ikke tilbudet.')
     const now = new Date().toISOString()
@@ -102,7 +103,12 @@ export async function setQuoteState(db: JobbsmartDb, id: Id, state: QuoteState):
     if (state === 'accepted') Object.assign(changes, { sentAt: q.sentAt ?? now, acceptedAt: now, rejectedAt: undefined })
     if (state === 'rejected') Object.assign(changes, { sentAt: q.sentAt ?? now, acceptedAt: undefined, rejectedAt: now })
     await db.quotes.update(id, changes)
-    if (state === 'sent') await moveStatus(db, q.jobId, BEFORE_SENT, 'quote_sent')
+    if (state === 'sent') {
+      await moveStatus(db, q.jobId, BEFORE_SENT, 'quote_sent')
+      await completeAuto(db, q.jobId, ['send_quote'])
+      await autoReminder(db, q.jobId, 'call_customer', (await getCompany(db)).followUpDays ?? 5, 'Følg opp tilbudet')
+    }
+    if (state === 'accepted' || state === 'rejected') await completeAuto(db, q.jobId, ['send_quote', 'call_customer'])
     if (state === 'accepted') await moveStatus(db, q.jobId, BEFORE_ACCEPTED, 'quote_accepted')
   })
 }
