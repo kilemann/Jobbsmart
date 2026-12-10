@@ -2,6 +2,20 @@
 
 Alle merkbare endringer i Jobbsmart. Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/), og versjonene følger [Semantic Versioning](https://semver.org/lang/no/).
 
+## [0.2.0] – 2026-12-10
+
+### Lagt til
+- Ny jobb fra «+»: velg eksisterende kunde (søk) eller skriv inn ny kunde med telefon, tittel og beskrivelse – lagres med ett trykk. Adresse, estimert pris og estimert timer kan legges til.
+- Jobbliste med søk i jobb, kunde og adresse, og filterchips per nøkkeltall. Avlyste jobber vises bare under «Avlyst/tapt».
+- Jobbdetalj med statusvalg, Ring/SMS/Kart, detaljer, redigering og sletting.
+- Status «Avlyst/tapt» med valgfri årsak. Fakturert og Betalt kan ikke velges manuelt (settes fra faktura i v0.4).
+- Kundeliste med søk, kundekort med Ring/SMS/E-post/Kart og kundens jobber, ny/rediger/slett kunde. Kunder med jobber kan ikke slettes.
+- Backup: «Lag backup og del» lager én fil (med bilder) som kan deles til f.eks. Google Disk, og «Gjenopprett fra fil». Hjem minner om backup når det er over 7 dager siden.
+- Kort på Hjem åpner jobblisten med riktig filter.
+
+### Rettet
+- Feilmeldinger fra datalaget ble gjort om til Dexie-feil inne i transaksjoner og viste feil tekst.
+
 ## [0.1.1] – 2026-12-10
 
 ### Rettet

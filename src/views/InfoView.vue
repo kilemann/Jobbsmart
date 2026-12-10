@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import BackupPanel from '../components/BackupPanel.vue'
 import { db, TABLE_LABELS } from '../data/db'
 import { addTestData, clearAllData } from '../data/repositories/testdata'
 import { clearErrors, readErrors, type LoggedError } from '../lib/errorLog'
@@ -70,6 +71,8 @@ onMounted(refresh)
         jevnlig.
       </p>
     </section>
+
+    <BackupPanel @changed="refresh" />
 
     <section class="card">
       <h2>Diagnose</h2>

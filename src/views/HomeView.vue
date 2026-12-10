@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { db } from '../data/db'
+import { backupIsDue } from '../data/repositories/backup'
 import { countDueReminders, getDashboardCards, type DashboardCard } from '../data/repositories/dashboard'
 import { isStandalone } from '../lib/storage'
 
 const cards = ref<DashboardCard[]>([])
 const dueReminders = ref(0)
 const loaded = ref(false)
+const backupDue = ref(false)
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent)
 const showInstallHint = isIos && !isStandalone()
 
 onMounted(async () => {
   cards.value = await getDashboardCards(db)
   dueReminders.value = await countDueReminders(db)
+  backupDue.value = await backupIsDue(db)
   loaded.value = true
 })
 </script>
@@ -26,6 +29,11 @@ onMounted(async () => {
         uten bruk.
       </p>
     </div>
+
+    <RouterLink v-if="backupDue" to="/info" class="card hint backup">
+      <strong>Tid for backup</strong>
+      <span class="muted">Ta backup så dataene ikke går tapt om telefonen blir borte. Trykk her.</span>
+    </RouterLink>
 
     <RouterLink to="/paaminnelser" class="card due" :class="{ alert: dueReminders > 0 }">
       <span class="due-count">{{ dueReminders }}</span>
@@ -49,6 +57,7 @@ onMounted(async () => {
 <style scoped>
 .hint { border-color: var(--accent); }
 .hint p { margin: 4px 0 0; }
+.backup { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .stat, .due { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); min-height: 96px; }
 .count, .due-count { font-size: 2rem; font-weight: 700; line-height: 1; }
