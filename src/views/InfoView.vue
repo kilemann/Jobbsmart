@@ -72,6 +72,8 @@ onMounted(refresh)
       </p>
     </section>
 
+    <RouterLink to="/innstillinger" class="btn btn-block">Firmaopplysninger og faktura</RouterLink>
+
     <BackupPanel @changed="refresh" />
 
     <section class="card">

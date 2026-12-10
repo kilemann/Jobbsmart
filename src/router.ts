@@ -15,6 +15,7 @@ export const router = createRouter({
     { path: '/kunde/:id', name: 'customer', component: () => import('./views/CustomerDetailView.vue'), meta: { title: 'Kunde' } },
     { path: '/kunde/:id/rediger', name: 'customer-edit', component: () => import('./views/CustomerFormView.vue'), meta: { title: 'Rediger kunde' } },
     { path: '/paaminnelser', name: 'reminders', component: () => import('./views/RemindersView.vue'), meta: { title: 'Påminnelser' } },
+    { path: '/innstillinger', name: 'settings', component: () => import('./views/SettingsView.vue'), meta: { title: 'Firmaopplysninger' } },
     { path: '/info', name: 'info', component: () => import('./views/InfoView.vue'), meta: { title: 'Om appen' } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

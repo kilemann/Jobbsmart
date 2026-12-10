@@ -2,6 +2,19 @@
 
 Alle merkbare endringer i Jobbsmart. Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/), og versjonene følger [Semantic Versioning](https://semver.org/lang/no/).
 
+## [0.4.0] – 2026-12-10
+
+### Lagt til
+- Firmaopplysninger (fra (i)-menyen): firmanavn, org.nr, MVA-registrert, adresse, kontonummer, neste fakturanummer og betalingsfrist. Org.nr og kontonummer kontrolleres med MOD11.
+- Tilbud på jobben: beløp eks. MVA og estimerte timer (forhåndsutfylt fra jobben), gyldig til, notater, og MVA/total regnes ut mens du skriver. «Marker som sendt», «Godkjent»/«Avslått», «Angre», «Nytt tilbud».
+- Faktura på jobben: beløp foreslås fra godkjent tilbud (ellers siste tilbud eller estimat), løpende fakturanummer, KID (MOD10) og forfall etter betalingsfristen. «Marker som sendt», «Marker som betalt», «Angre betalt», «Kanseller» og «Del betalingsinfo» (beløp, kontonr, KID, forfall).
+- Forfalte fakturaer vises som «Forfalt».
+- Automatisk status: tilbud sendt → «Tilbud sendt», godkjent → «Tilbud godkjent», faktura sendt → «Fakturert», betalt → «Betalt». Kansellert faktura setter jobben tilbake til «Ferdig».
+
+### Endret
+- Status kan ikke endres manuelt når jobben er fakturert eller betalt; det styres av fakturaen.
+- Fakturanummer kan ikke settes lavere enn et nummer som allerede er brukt, og kansellerte nummer brukes ikke om igjen.
+
 ## [0.3.0] – 2026-12-10
 
 ### Lagt til

@@ -5,6 +5,8 @@ import ContactActions from '../components/ContactActions.vue'
 import Icon from '../components/Icon.vue'
 import ImagesSection from '../components/ImagesSection.vue'
 import InspectionsSection from '../components/InspectionsSection.vue'
+import InvoiceSection from '../components/InvoiceSection.vue'
+import QuoteSection from '../components/QuoteSection.vue'
 import StatusChip from '../components/StatusChip.vue'
 import { useLive } from '../composables/useLive'
 import { db } from '../data/db'
@@ -108,8 +110,9 @@ async function remove() {
 
       <InspectionsSection :job-id="id" />
       <ImagesSection ref="images" :job-id="id" />
+      <QuoteSection :job="job" />
+      <InvoiceSection :job="job" />
 
-      <p class="muted center">Tilbud og faktura kommer i v0.4.</p>
       <button class="btn btn-danger btn-block" @click="remove">Slett jobb</button>
     </template>
   </main>
