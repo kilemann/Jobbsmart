@@ -14,7 +14,32 @@
     <title>Jobbsmart</title>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="app"><p id="boot" style="font-family:system-ui,sans-serif;padding:24px;color:#888">Laster Jobbsmart …</p></div>
+    <noscript><p style="padding:24px">Jobbsmart trenger JavaScript.</p></noscript>
+    <script>
+      // Viser oppstartsfeil på skjermen – mobilnettleseren har ingen konsoll.
+      (function () {
+        function show(msg) {
+          var el = document.getElementById('boot-error')
+          if (!el) {
+            el = document.createElement('pre')
+            el.id = 'boot-error'
+            el.style.cssText = 'margin:16px;padding:12px;border:2px solid #c0392b;border-radius:8px;background:#fff;color:#c0392b;white-space:pre-wrap;font:13px monospace;position:relative;z-index:99'
+            document.body.insertBefore(el, document.body.firstChild)
+          }
+          el.textContent += msg + '\n'
+        }
+        window.addEventListener('error', function (e) {
+          var t = e.target
+          if (t && (t.src || t.href)) show('Kunne ikke laste: ' + (t.src || t.href))
+          else show('Feil: ' + e.message + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : ''))
+        }, true)
+        window.addEventListener('unhandledrejection', function (e) { show('Feil: ' + (e.reason && e.reason.message || e.reason)) })
+        setTimeout(function () {
+          if (document.getElementById('boot')) show('Appen startet ikke innen 8 sekunder. Adresse: ' + location.href)
+        }, 8000)
+      })()
+    </script>
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

@@ -2,6 +2,14 @@
 
 Alle merkbare endringer i Jobbsmart. Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/), og versjonene følger [Semantic Versioning](https://semver.org/lang/no/).
 
+## [0.1.1] – 2026-12-10
+
+### Rettet
+- Svart skjerm ved oppstart: filstier er nå relative, så appen laster uansett hvordan adressen skrives.
+
+### Lagt til
+- «Laster Jobbsmart …» vises til appen har startet, og oppstartsfeil vises i rødt på skjermen.
+
 ## [0.1.0] – 2026-12-10
 
 ### Lagt til

@@ -6,8 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string }
 
-// Repoet heter «Jobbsmart», så appen ligger på https://kilemann.github.io/Jobbsmart/
-const base = '/Jobbsmart/'
+// Relative stier: appen virker uansett om adressen skrives /Jobbsmart/ eller /jobbsmart/
+const base = './'
 
 export default defineConfig({
   base,
@@ -21,7 +21,7 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.png', 'icons/apple-touch-icon.png'],
       manifest: {
-        id: base,
+        id: '/Jobbsmart/',
         name: 'Jobbsmart',
         short_name: 'Jobbsmart',
         description: 'Oversikt over oppdrag fra forespørsel til betaling',
