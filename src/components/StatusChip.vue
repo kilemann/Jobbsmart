@@ -27,7 +27,5 @@ defineProps<{ status: JobStatus }>()
 .invoiced { background: #e2e8f0; color: #334155; }
 .paid { background: #dcf2e3; color: #1f6b3c; }
 .cancelled { background: var(--surface-2); color: var(--text-2); text-decoration: line-through; }
-@media (prefers-color-scheme: dark) {
-  .status { filter: brightness(0.85) saturate(1.1); }
-}
+:global(html.dark) .status { filter: brightness(0.85) saturate(1.1); }
 </style>

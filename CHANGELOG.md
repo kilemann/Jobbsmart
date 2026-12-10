@@ -2,6 +2,21 @@
 
 Alle merkbare endringer i Jobbsmart. Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/), og versjonene følger [Semantic Versioning](https://semver.org/lang/no/).
 
+## [0.6.0] – 2026-12-10
+
+### Lagt til
+- Utseende under (i): Auto (følger telefonen), Lys eller Mørk. Valget huskes, og siden blinker ikke hvit ved oppstart.
+- Tilbake-knapp øverst til høyre på underskjermer (jobb, kunde, redigering, innstillinger). Nødvendig på iPhone, der installerte apper ikke har tilbakeknapp.
+- «Kom i gang» på Hjem til firmaopplysninger er fylt ut og første jobb er registrert.
+
+### Endret
+- Kunder sorteres norsk: uavhengig av store/små bokstaver, og Æ, Ø, Å til slutt.
+- «Slett alle data» krever nå at du skriver SLETT for å bekrefte.
+- «Legg inn testdata» heter nå «Legg inn eksempeljobber».
+
+### Rettet
+- Linjen over «Totalt» i beløpsoppsummeringen hadde et brudd.
+
 ## [0.5.0] – 2026-12-10
 
 ### Lagt til

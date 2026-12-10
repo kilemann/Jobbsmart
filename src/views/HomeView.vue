@@ -5,6 +5,8 @@ import { useLive } from '../composables/useLive'
 import { db } from '../data/db'
 import { backupIsDue } from '../data/repositories/backup'
 import { getDashboardCards, type DashboardCard } from '../data/repositories/dashboard'
+import { companyReadyForInvoice, getCompany } from '../data/repositories/settings'
+import type { CompanySettings } from '../data/types'
 import { upcomingInspections, type UpcomingInspection } from '../data/repositories/inspections'
 import { listReminders, reminderGroup, type ReminderWithJob } from '../data/repositories/reminders'
 import { formatDateTime } from '../lib/format'
@@ -18,6 +20,9 @@ const showInstallHint = isIos && !isStandalone()
 const { data: cards, loaded } = useLive<DashboardCard[]>(() => getDashboardCards(db), [])
 const { data: upcoming } = useLive<UpcomingInspection[]>(() => upcomingInspections(db), [])
 const { data: open } = useLive<ReminderWithJob[]>(() => listReminders(db, { open: true }), [])
+const { data: company } = useLive<CompanySettings | null>(() => getCompany(db), null)
+const { data: jobCount } = useLive(() => db.jobs.count(), 0)
+const showStart = computed(() => loaded.value && (jobCount.value === 0 || (company.value && !companyReadyForInvoice(company.value))))
 const todo = computed(() => open.value.filter((r) => reminderGroup(r) !== 'later'))
 
 onMounted(async () => {
@@ -34,6 +39,15 @@ onMounted(async () => {
         uten bruk.
       </p>
     </div>
+
+    <section v-if="showStart" class="card stack start">
+      <h2>Kom i gang</h2>
+      <RouterLink to="/innstillinger" class="step" :class="{ done: company && companyReadyForInvoice(company) }">
+        <span class="num">1</span>Fyll inn firmanavn og kontonummer
+      </RouterLink>
+      <RouterLink to="/ny" class="step" :class="{ done: jobCount > 0 }"><span class="num">2</span>Registrer første jobb med +</RouterLink>
+      <RouterLink to="/info" class="step"><span class="num">3</span>Ta backup jevnlig under (i)</RouterLink>
+    </section>
 
     <RouterLink v-if="backupDue" to="/info" class="card hint backup">
       <strong>Tid for backup</strong>
@@ -80,6 +94,12 @@ h2 { margin: 4px 0 0; }
 .hint { border-color: var(--accent); }
 .hint p { margin: 4px 0 0; }
 .backup { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); }
+
+.start { border-color: var(--primary); }
+.step { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 600; }
+.step.done { color: var(--text-2); text-decoration: line-through; }
+.num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--primary-text); font-size: 0.85rem; }
+.step.done .num { background: var(--ok); }
 .all { color: var(--primary); font-weight: 600; }
 .none { margin: 0; color: var(--text-2); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

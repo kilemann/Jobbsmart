@@ -19,5 +19,7 @@ const a = computed(() => vatAmounts(props.exclVatOre, props.vatRate))
 </template>
 
 <style scoped>
+.kv { column-gap: 0; }
+dd { padding-left: 12px; }
 .total { font-size: 1.1rem; font-weight: 700; color: var(--text); border-top: 1px solid var(--border); padding-top: 6px; }
 </style>

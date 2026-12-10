@@ -23,7 +23,8 @@ function matches(c: Customer, q: string): boolean {
 
 export async function listCustomers(db: JobbsmartDb, search = ''): Promise<Customer[]> {
   const q = search.trim().toLowerCase()
-  const all = await db.customers.orderBy('name').toArray()
+  // Norsk sortering (Æ, Ø, Å sist, uavhengig av store/små bokstaver)
+  const all = (await db.customers.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'nb'))
   return q ? all.filter((c) => matches(c, q)) : all
 }
 

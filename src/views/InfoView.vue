@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import BackupPanel from '../components/BackupPanel.vue'
+import ThemePicker from '../components/ThemePicker.vue'
 import { db, TABLE_LABELS } from '../data/db'
 import { addTestData, clearAllData } from '../data/repositories/testdata'
 import { clearErrors, readErrors, type LoggedError } from '../lib/errorLog'
@@ -48,6 +49,10 @@ async function seed() {
 
 async function wipe() {
   if (!confirm('Slette ALLE data i appen? Dette kan ikke angres.')) return
+  if (prompt('Skriv SLETT for å bekrefte:')?.trim().toUpperCase() !== 'SLETT') {
+    message.value = 'Ingenting ble slettet.'
+    return
+  }
   await clearAllData(db)
   message.value = 'Alle data er slettet.'
   await refresh()
@@ -75,6 +80,7 @@ onMounted(refresh)
     <RouterLink to="/innstillinger" class="btn btn-block">Firmaopplysninger og faktura</RouterLink>
 
     <BackupPanel @changed="refresh" />
+    <ThemePicker />
 
     <section class="card">
       <h2>Diagnose</h2>
@@ -98,7 +104,7 @@ onMounted(refresh)
       <div class="stack actions">
         <button v-if="!storage.persisted" class="btn btn-block" @click="persist">Be om varig lagring</button>
         <button class="btn btn-block" @click="checkUpdate">Se etter ny versjon</button>
-        <button class="btn btn-block" @click="seed">Legg inn testdata</button>
+        <button class="btn btn-block" @click="seed">Legg inn eksempeljobber</button>
         <button class="btn btn-block btn-danger" @click="wipe">Slett alle data</button>
       </div>
       <p v-if="message" class="msg" role="status">{{ message }}</p>
