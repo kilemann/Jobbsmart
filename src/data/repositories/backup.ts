@@ -22,7 +22,7 @@ export interface BackupFile {
   tables: Record<string, unknown[]>
 }
 
-async function blobToBase64(b: Blob): Promise<string> {
+export async function blobToBase64(b: Blob): Promise<string> {
   const bytes = new Uint8Array(await b.arrayBuffer())
   let bin = ''
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))

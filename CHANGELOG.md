@@ -2,6 +2,11 @@
 
 Alle merkbare endringer i Jobbsmart. Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/), og versjonene følger [Semantic Versioning](https://semver.org/lang/no/).
 
+## [0.7.0] – 2026-12-11
+
+### Lagt til
+- «Eksporter kundens data» på kundekortet (personvern/innsyn): lager én HTML-fil med alt som er lagret om kunden – kontaktinfo, notater, jobber, befaringer, tilbud, fakturaer, påminnelser og bilder. Filen kan deles direkte eller lagres, og åpnes i hvilken som helst nettleser.
+
 ## [0.6.0] – 2026-12-10
 
 ### Lagt til

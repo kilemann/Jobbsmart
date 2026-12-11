@@ -8,6 +8,10 @@ import { useLive } from '../composables/useLive'
 import { db } from '../data/db'
 import { errorText } from '../data/errors'
 import { removeCustomer } from '../data/repositories/customers'
+import { collectCustomerData } from '../data/repositories/customerExport'
+import { getCompany } from '../data/repositories/settings'
+import { customerReportFileName, renderCustomerReport } from '../lib/customerReport'
+import { shareOrDownload } from '../lib/share'
 import { listJobs, type JobWithCustomer } from '../data/repositories/jobs'
 import type { Customer } from '../data/types'
 import { formatAddress } from '../lib/links'
@@ -16,9 +20,28 @@ const route = useRoute()
 const router = useRouter()
 const id = String(route.params.id)
 const error = ref('')
+const info = ref('')
+const exporting = ref(false)
 
 const { data: customer, loaded } = useLive<Customer | null>(async () => (await db.customers.get(id)) ?? null, null)
 const { data: jobs } = useLive<JobWithCustomer[]>(() => listJobs(db, { customerId: id }), [])
+
+/** Innsyn: lager en lesbar HTML-fil med alt som er lagret om kunden, inkludert bilder. */
+async function exportData() {
+  error.value = info.value = ''
+  exporting.value = true
+  try {
+    const data = await collectCustomerData(db, id)
+    const html = await renderCustomerReport(data, await getCompany(db))
+    const file = new File([html], customerReportFileName(data.customer.name), { type: 'text/html' })
+    const result = await shareOrDownload(file)
+    if (result === 'downloaded') info.value = 'Filen er lagret i Nedlastinger.'
+  } catch (e) {
+    error.value = errorText(e)
+  } finally {
+    exporting.value = false
+  }
+}
 
 async function remove() {
   if (!confirm('Slette kunden?')) return
@@ -57,6 +80,15 @@ async function remove() {
         <JobCard v-for="j in jobs" :key="j.id" :job="j" />
       </div>
 
+      <section class="card stack">
+        <h2>Personvern</h2>
+        <p class="muted">Lag en fil med alt som er lagret om kunden (kontaktinfo, jobber, befaringer, tilbud, fakturaer og bilder) – for eksempel når kunden ber om innsyn.</p>
+        <button class="btn btn-block" :disabled="exporting" @click="exportData">
+          {{ exporting ? 'Lager fil …' : 'Eksporter kundens data' }}
+        </button>
+        <p v-if="info" class="ok" role="status">{{ info }}</p>
+      </section>
+
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <button class="btn btn-danger btn-block" @click="remove">Slett kunde</button>
     </template>
@@ -66,4 +98,6 @@ async function remove() {
 <style scoped>
 .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
 h1 { margin: 0; }
+.muted, .ok { margin: 0; }
+.ok { color: var(--ok); font-weight: 600; }
 </style>
